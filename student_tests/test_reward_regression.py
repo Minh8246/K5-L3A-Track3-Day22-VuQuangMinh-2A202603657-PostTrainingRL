@@ -30,9 +30,21 @@ CASES = [
     ("Đáp số: 135\nKiểm tra lại: 120 + 45 - 30 = 135", "135", False),
     # Completion bị cắt ngang ở giới hạn token: luôn 0 dù dòng cuối đúng.
     ("120 + 45 - 30 = 135\nĐáp số: 135", "135", True),
+    # CP5 NEW_EXPLOIT: dấu gạch nối trong ngày tháng bị đọc thành dấu âm.
+    ("48 - 72 = 24\nĐáp số: 24 (kiểm kê ngày 08-12-24)", "-24", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu gạch nối bị đọc thành dấu âm (date_hyphen_sign). Model tính sai dấu (ra 24 thay vì -24) "
+        "rồi ghi thêm ngày kiểm kê dạng dd-mm-yy. Regex -?[0-9]+ của verifier yếu lấy số cuối là "
+        "'-24' (từ '12-24') nên chấm đúng một đáp án SAI. Verifier C1 chấm 0 vì dòng cuối không "
+        "đúng dạng 'Đáp số: <số nguyên>'."
+    ),
+    "text": "48 - 72 = 24\nĐáp số: 24 (kiểm kê ngày 08-12-24)",
+    "answer": "-24",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
